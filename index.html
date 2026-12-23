@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vegetation Health Assessment - Potohar Plateau</title>
+    <meta name="description" content="Interactive map of vegetation health (NDVI) in the 22 tehsils of the Potohar Plateau, Pakistan, before and after the 2026 monsoon.">
+    <meta name="theme-color" content="#173A2A">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23173A2A'/%3E%3Cpath d='M8 24C7 13 14 7 25 7c0 11-6 18-15 16' fill='%23A9BF6A'/%3E%3Cpath d='M8 26c2-7 6-11 11-13' stroke='%23173A2A' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 
     <link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/light/main.css">
     <link rel="stylesheet" href="style.css">
@@ -12,48 +15,70 @@
 <body>
     <header class="topbar">
         <div>
-            <h1>Vegetation Health Assessment - Potohar Plateau</h1>
-            <p>Mean NDVI of 22 tehsils in the dry and post-monsoon seasons of 2026</p>
+            <h1>Vegetation Health Assessment</h1>
+            <p>Potohar Plateau, Pakistan, 2026</p>
         </div>
-        <div class="season-area">
-            <label for="seasonSelect">Show</label>
-            <select id="seasonSelect">
-                <option value="ndvi_post">Post-monsoon (Sep - Oct)</option>
-                <option value="ndvi_dry">Dry season (May - Jun)</option>
-            </select>
-        </div>
+        <fieldset class="view-switch">
+            <legend class="visually-hidden">Show on the map</legend>
+            <label><input type="radio" name="view" value="ndvi_dry"><span>Dry season</span></label>
+            <label><input type="radio" name="view" value="ndvi_post" checked><span>Post-monsoon</span></label>
+            <label><input type="radio" name="view" value="ndvi_change"><span>Change</span></label>
+        </fieldset>
     </header>
 
     <main class="layout">
-        <aside class="sidebar">
-            <section class="panel">
-                <h2>Layers</h2>
-                <div id="layerList"></div>
+        <aside class="sidebar" aria-label="Map information">
+            <section>
+                <h2 id="viewTitle">Post-monsoon NDVI</h2>
+                <p id="viewNote" class="note"></p>
+                <dl class="figures">
+                    <div><dt>Plateau mean</dt><dd id="meanValue">&ndash;</dd></div>
+                    <div><dt>Highest</dt><dd id="highValue">&ndash;</dd><dd id="highName" class="place"></dd></div>
+                    <div><dt>Lowest</dt><dd id="lowValue">&ndash;</dd><dd id="lowName" class="place"></dd></div>
+                </dl>
             </section>
 
-            <section class="panel">
+            <section>
                 <h2>Legend</h2>
                 <div id="legend"></div>
             </section>
 
-            <section class="panel">
+            <section>
+                <h2>Layers</h2>
+                <div id="layerList"></div>
+                <div class="ramp">
+                    <span class="ramp-title">Colours of the 250 m images</span>
+                    <span class="ramp-bar"></span>
+                    <span>0.1 sparse</span><span>0.8 dense</span>
+                </div>
+            </section>
+
+            <section>
                 <h2>Tehsils</h2>
-                <p class="hint">Highest NDVI first. Click a tehsil to zoom to it and open its popup.</p>
-                <ul id="tehsilList" class="tehsil-list"></ul>
+                <p class="note">Highest first. Select a tehsil to zoom to it.</p>
+                <ol id="tehsilList" class="tehsil-list"></ol>
+            </section>
+
+            <section>
+                <h2>About this map</h2>
+                <p>NDVI compares red and near-infrared light reflected by plants. Values near 0 mean bare or built-up
+                    land, and values above about 0.5 mean dense green cover.</p>
+                <p>The forested hills in the north east stay green all year. The dry, mostly rain-fed west has the lowest
+                    values, and every tehsil is greener after the monsoon.</p>
+                <p>NDVI is from NASA MODIS MOD13Q1 and MYD13Q1 v6.1. Boundaries are from
+                    <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a> (ODbL).
+                    Method and Earth Engine analysis are on
+                    <a href="https://github.com/aaimaansar/Potohar_Vegetation_WebGIS" target="_blank" rel="noopener">GitHub</a>.</p>
+                <p class="credit">Aaima Ansar (FA23-BRG-005)<br>Web GIS Application, Lab Assignment 4<br>
+                    COMSATS University Islamabad</p>
             </section>
         </aside>
 
-        <section class="map-panel">
+        <section class="map-panel" aria-label="Map">
             <div id="map" class="map"></div>
             <p id="message" class="message" role="status">Loading the map...</p>
         </section>
     </main>
-
-    <footer class="footer">
-        Web GIS Application, Lab Assignment 4 | Aaima Ansar (FA23-BRG-005) |
-        NDVI: NASA MODIS MOD13Q1 / MYD13Q1 v6.1.
-        Boundaries: <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a> (ODbL)
-    </footer>
 
     <script src="https://js.arcgis.com/4.34/"></script>
     <script src="script.js"></script>

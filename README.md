@@ -53,18 +53,20 @@ Sharing: the layer could not be set to "Everyone (public)" with a free account.
 
 The web map therefore opens the layer with an API key, which is the method Esri gives for public apps. Visitors do not
 need to sign in. The key only opens this layer, editing is turned off on the layer, and the key expires on
-20 December 2027. If `apiKey` in `script.js` is empty, the map reads the GeoJSON file in `data/` instead.
+20 December 2027. Anywhere except the live site, the map reads the GeoJSON file in `data/` instead.
 
 ## 2. Code - web map
 
 - Tehsils coloured by NDVI class, with labels, popups and legend
-- Season drop-down (post-monsoon or dry season)
+- Three views: dry season, post-monsoon and the change between them
+- Key figures for the plateau: area-weighted mean, highest and lowest tehsil
 - Layer list with the tehsil layer and two 250 m NDVI images
-- Tehsil list sorted by NDVI, a click zooms to the tehsil and opens its popup
+- Tehsil list with bars, sorted by NDVI, a click zooms to the tehsil and opens its popup
 - Zoom, home button, scale bar and basemap toggle (grey map or satellite)
 
-To run it locally, set `apiKey` to `''` (the key is limited to the live site), run `python -m http.server 5500` and
-open http://localhost:5500
+![Web map](screenshots/w01_home.jpg)
+
+To run it locally, run `python -m http.server 5500` and open http://localhost:5500
 
 ## 3. Analyze - NDVI in Google Earth Engine
 
@@ -103,7 +105,7 @@ maps, but it cannot publish a hosted feature layer. A free Location Platform acc
 it publicly, so the map needs an API key. The boundaries and NDVI values also had to be prepared before uploading.
 
 The ArcGIS Maps SDK for JavaScript needed HTML, CSS and JavaScript skills, but gave the most control over the result.
-The colours, season selector, tehsil list and layout were all chosen in code. Ready-made widgets for the legend and
+The colours, view switch, tehsil list and layout were all chosen in code. Ready-made widgets for the legend and
 layer list saved time, although errors had to be found and fixed by hand.
 
 Google Earth Engine was the strongest platform for satellite images. A short script filtered, cloud masked and
@@ -116,7 +118,14 @@ the data and JavaScript for the final presentation.
 
 ## Colour palette
 
-`#F5E2AB` `#AA87AF` `#66547C` `#463A5D`, light for sparse vegetation and dark for dense vegetation.
+- NDVI: `#EAD7A8` `#A9BF6A` `#4F8F46` `#14452F`
+- Change: `#E6EBDD` `#A5CDBD` `#4C99A0` `#1A566B`
+
+NDVI runs from sand (sparse) to dark green (dense), as in the
+[NASA Earth Observatory NDVI maps](https://www.earthobservatory.nasa.gov/global-maps/MOD_NDVI_M/CERES_NETFLUX_M).
+Each class is darker than the one before, which suits ordered data
+([ColorBrewer](https://en.wikipedia.org/wiki/ColorBrewer)). Change uses blue-green so it is not mistaken for NDVI.
+The Earth Engine and ArcGIS layer screenshots were taken with an earlier purple palette.
 
 ## Data sources
 

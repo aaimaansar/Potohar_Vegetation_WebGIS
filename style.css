@@ -1,122 +1,264 @@
 /* colour palette
-   #F5E2AB  beige
-   #AA87AF  light purple
-   #66547C  purple
-   #463A5D  dark purple */
+   NDVI, sparse to dense:  #EAD7A8  #A9BF6A  #4F8F46  #14452F
+   NDVI change, low to high:  #E6EBDD  #A5CDBD  #4C99A0  #1A566B
+   interface:  #173A2A dark green, #F5F6F1 background, #1C2B22 text, #56655B secondary text */
 
 * {
     box-sizing: border-box;
 }
 
 body {
+    --line: #dfe4da;
+    --calcite-color-brand: #2f6b45;
+    --calcite-color-brand-hover: #245637;
+    --calcite-color-brand-press: #173a2a;
+    --calcite-color-text-1: #1c2b22;
+    --calcite-color-text-2: #37473d;
+    --calcite-color-text-3: #56655b;
+
     margin: 0;
-    font-family: "Segoe UI", Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    /* Avenir Next is loaded by the ArcGIS stylesheet, so the page and the widgets match */
+    font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
     font-size: 14px;
-    color: #2f2740;
-    background: #fdf8ea;
+    line-height: 1.5;
+    color: #1c2b22;
+    background: #f5f6f1;
 }
 
-h1, h2 {
+h1, h2, p, dl, dd, ol {
     margin: 0;
+}
+
+a {
+    color: #2f6b45;
+    text-underline-offset: 2px;
+}
+
+:focus-visible {
+    outline: 2px solid #2f6b45;
+    outline-offset: 2px;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
 }
 
 /* top bar */
 .topbar {
+    flex: none;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
-    padding: 12px 20px;
-    background: #463A5D;
+    gap: 12px 24px;
+    padding: 14px 24px;
+    background: #173a2a;
     color: #fff;
 }
 
 .topbar h1 {
-    font-size: 20px;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
 }
 
 .topbar p {
-    margin: 2px 0 0;
-    font-size: 13px;
-    color: #F5E2AB;
+    margin-top: 2px;
+    color: #c9d8cb;
 }
 
-.season-area {
+/* view switch */
+.view-switch {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    white-space: nowrap;
+    margin: 0;
+    padding: 3px;
+    border: none;
+    border-radius: 8px;
+    background: #0e281c;
 }
 
-select {
-    padding: 6px 10px;
-    border: 1px solid #AA87AF;
-    border-radius: 4px;
-    background: #66547C;
-    color: #fff;
-    font: inherit;
+.view-switch label {
+    flex: 1;
     cursor: pointer;
+}
+
+.view-switch input {
+    position: absolute;
+    opacity: 0;
+}
+
+.view-switch span {
+    display: block;
+    padding: 7px 16px;
+    border-radius: 6px;
+    color: #c9d8cb;
+    font-weight: 500;
+    text-align: center;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.view-switch label:hover span {
+    color: #fff;
+}
+
+.view-switch input:checked + span {
+    background: #ead7a8;
+    color: #173a2a;
+}
+
+.view-switch input:focus-visible + span {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
 }
 
 /* page layout */
 .layout {
+    flex: 1;
+    min-height: 0;
     display: grid;
-    grid-template-columns: 300px 1fr;
-    gap: 14px;
-    padding: 14px;
-    max-width: 1400px;
-    margin: 0 auto;
+    grid-template-columns: 340px minmax(0, 1fr);
 }
 
-.panel {
+.sidebar {
+    overflow-y: auto;
     background: #fff;
-    border: 1px solid #F5E2AB;
-    border-radius: 4px;
-    padding: 12px 14px;
-    margin-bottom: 14px;
+    border-right: 1px solid var(--line);
+    scrollbar-width: thin;
+    scrollbar-color: #b9c4b8 transparent;
 }
 
-.panel h2 {
-    font-size: 15px;
-    color: #463A5D;
-    padding-bottom: 6px;
-    border-bottom: 2px solid #F5E2AB;
+.sidebar > section {
+    padding: 18px 24px;
 }
 
-.hint {
-    margin: 8px 0;
+.sidebar > section + section {
+    border-top: 1px solid var(--line);
+}
+
+.sidebar h2 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.note {
+    margin-top: 2px;
+    font-size: 13px;
+    color: #56655b;
+}
+
+/* key figures */
+.figures {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.figures dt {
     font-size: 12px;
-    color: #66547C;
+    color: #56655b;
+}
+
+.figures dd {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.figures .place {
+    font-size: 12px;
+    font-weight: 400;
 }
 
 /* ArcGIS widgets placed inside the sidebar */
-.panel .esri-widget {
+.sidebar .esri-widget {
     padding: 0;
     background: none;
     box-shadow: none;
-    font-family: inherit;
-    font-size: 13px;
+    font: inherit;
     color: inherit;
+}
+
+.sidebar .esri-legend__service {
+    padding: 0;
+}
+
+.sidebar .esri-legend__layer-caption {
+    display: none;
+}
+
+.sidebar .esri-legend__layer,
+.sidebar .esri-legend__layer-body,
+.sidebar .esri-legend__layer-table {
+    margin: 0;
+}
+
+.sidebar .esri-legend__layer-cell {
+    padding: 3px 0;
+}
+
+.sidebar .esri-legend__layer-cell--info {
+    padding-left: 10px;
+    font-size: 14px;
+}
+
+#legend,
+#layerList {
+    margin-top: 8px;
+}
+
+/* lines the checkboxes up with the text above, the widget leaves space for an arrow */
+#layerList {
+    margin-left: -38px;
+}
+
+/* colour scale of the NDVI images */
+.ramp {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    margin-top: 12px;
+    font-size: 12px;
+    color: #56655b;
+}
+
+.ramp-title,
+.ramp-bar {
+    grid-column: 1 / -1;
+}
+
+.ramp-bar {
+    height: 10px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #ead7a8, #a9bf6a, #4f8f46, #14452f);
 }
 
 /* tehsil list */
 .tehsil-list {
     list-style: none;
-    margin: 0;
+    margin: 8px -12px 0;
     padding: 0;
-    max-height: 300px;
-    overflow-y: auto;
 }
 
 .tehsil-list button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 12px;
     width: 100%;
-    padding: 7px 6px;
+    padding: 8px 12px;
     border: none;
-    border-bottom: 1px solid #fdf8ea;
+    border-radius: 6px;
     background: none;
     color: inherit;
     font: inherit;
@@ -124,83 +266,146 @@ select {
     cursor: pointer;
 }
 
-.tehsil-list button:hover,
-.tehsil-list button:focus-visible {
-    background: #fdf3d6;
+.tehsil-list button:hover {
+    background: #f0f3ec;
+}
+
+.tehsil-list button[aria-current="true"] {
+    background: #e3eadd;
 }
 
 .tehsil-list .name {
-    display: block;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .tehsil-list .details {
+    margin-left: 6px;
     font-size: 12px;
-    color: #66547C;
+    font-weight: 400;
+    color: #56655b;
 }
 
 .tehsil-list .value {
-    margin-left: auto;
     font-weight: 600;
-    color: #463A5D;
+    font-variant-numeric: tabular-nums;
 }
 
-.dot {
-    flex: none;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 2px solid #463A5D;
+.tehsil-list .track {
+    grid-column: 1 / -1;
+    height: 6px;
+    margin-top: 4px;
+    border-radius: 3px;
+    background: #e9ede5;
+}
+
+.tehsil-list .bar {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    /* the thin edge keeps the light tan bars visible */
+    box-shadow: inset 0 0 0 1px rgba(28, 43, 34, 0.18);
+    transition: width 0.3s ease-out;
+}
+
+/* about */
+.sidebar > section > p:not(.note) {
+    margin-top: 8px;
+    color: #37473d;
+}
+
+.sidebar .credit {
+    font-size: 13px;
 }
 
 /* map */
+.map-panel {
+    position: relative;
+    min-width: 0;
+}
+
 .map {
     width: 100%;
-    height: calc(100vh - 150px);
-    min-height: 460px;
-    border: 1px solid #AA87AF;
-    border-radius: 4px;
-    background: #fff;
+    height: 100%;
+    background: #e9ece6;
+}
+
+.map .esri-ui .esri-widget--button,
+.map .esri-ui calcite-button {
+    color: #173a2a;
+}
+
+.map .esri-popup__main-container {
+    border-radius: 8px;
+}
+
+/* the outline of the map is for keyboard users, not for mouse clicks */
+.map .esri-view-surface:focus:not(:focus-visible)::after {
+    outline: none !important;
 }
 
 .message {
-    margin: 6px 0 0;
-    font-size: 12px;
-    color: #66547C;
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100% - 140px);
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: #173a2a;
+    color: #fff;
+}
+
+.message:empty {
+    display: none;
 }
 
 .message.error {
-    color: #b00020;
+    background: #9b1c1c;
 }
 
-.footer {
-    padding: 0 14px 14px;
-    text-align: center;
-    font-size: 12px;
-    color: #66547C;
-}
-
-.footer a {
-    color: #463A5D;
-}
-
-/* small screens: map first, sidebar below */
+/* small screens: map first, information below */
 @media (max-width: 800px) {
+    body {
+        height: auto;
+    }
+
+    .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px 16px;
+    }
+
+    .view-switch span {
+        padding: 10px 6px;
+    }
+
+    .map {
+        height: 62vh;
+        height: 62svh;
+        min-height: 340px;
+    }
+
     .layout {
-        grid-template-columns: minmax(0, 1fr);
+        display: flex;
+        flex-direction: column;
     }
 
     .map-panel {
         order: -1;
     }
 
-    .map {
-        height: 60vh;
-        min-height: 320px;
+    .sidebar {
+        overflow: visible;
+        border-right: none;
     }
 
-    .topbar {
-        flex-direction: column;
-        align-items: flex-start;
+    .sidebar > section {
+        padding: 18px 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
     }
 }
