@@ -40,13 +40,21 @@ require([
     'esri/layers/support/ImageElement',
     'esri/layers/support/ExtentAndRotationGeoreference',
     'esri/geometry/Extent',
+    'esri/identity/IdentityManager',
     'esri/widgets/BasemapToggle',
     'esri/widgets/Home',
     'esri/widgets/LayerList',
     'esri/widgets/Legend',
     'esri/widgets/ScaleBar'
 ], function (Map, MapView, FeatureLayer, GeoJSONLayer, MediaLayer, ImageElement,
-    ExtentAndRotationGeoreference, Extent, BasemapToggle, Home, LayerList, Legend, ScaleBar) {
+    ExtentAndRotationGeoreference, Extent, IdentityManager, BasemapToggle, Home, LayerList, Legend, ScaleBar) {
+
+    // the layer reads its service and its ArcGIS item, both need the key or visitors are asked to sign in
+    if (apiKey) {
+        [layerUrl.split('/services/')[0] + '/services', 'https://www.arcgis.com/sharing/rest'].forEach(function (server) {
+            IdentityManager.registerToken({ server: server, token: apiKey });
+        });
+    }
 
     // ---------- layers ----------
 
@@ -72,7 +80,7 @@ require([
 
     const LayerType = apiKey ? FeatureLayer : GeoJSONLayer;
     const tehsilLayer = new LayerType({
-        ...(apiKey ? { url: layerUrl, apiKey: apiKey } : { url: 'data/potohar_tehsils_ndvi.geojson' }),
+        url: apiKey ? layerUrl : 'data/potohar_tehsils_ndvi.geojson',
         title: 'Tehsil mean NDVI',
         outFields: ['*'],
         opacity: 0.85,
