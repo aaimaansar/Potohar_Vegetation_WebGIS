@@ -310,6 +310,8 @@ a {
 }
 
 .hero .note {
+    /* always two lines high, so the panel does not jump between views */
+    min-height: 2.7em;
     font-size: 13px;
     line-height: 1.35;
 }
