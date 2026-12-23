@@ -2,10 +2,10 @@
 // Hosted feature layer of tehsil NDVI shown with the ArcGIS Maps SDK for JavaScript.
 
 // API key that only opens the hosted layer, limited to aaimaansar.github.io, expires 20 December 2027
-const apiKey = 'AAPTa3Npaj-o08Ltao9sEI82OQA..bfbRp1DSK2wGNTiEZYwNcy7F1hUaeFlmpdQ-iHVcc4f0CzSUyaPsDxRk_znLLHNYtZU75ZdMp4lXhE2Vdtn5ShHXAz_F5GQyXLBaPtHyPv55N4_C4eJq5F_Ugc7-j4fNcRHroTy3mBpON1kBSKnDGrR433q3ae93wAgHSleosC3vhfcb-OSrXdZk1sm2RYaF5CRgWYgBLu8CnFBTk14gosJhPOt3fWhGZw..AT1_aXJPd9v6';
+const apiKey = 'AAPTa4LzVnUiqKtgIQGMkW5R4fQ..o1zanGITH7tzTqKzqIsiBIwJ7w3qErzS5nVAA_jRLjLYrbd3Qpsqsnw50NkFBq2MkDRPj9apbgXQ0j6wR87RVeool2yyS6s2eVhVjTmwOVI1tm3-E50FvBTMZw3GNMTaDNR3Xrx1KLD2efHw9O9exCxIpPmhvPzqIBSHZlFhtWpiSoZp1xTbQDd9A8vn4dvLvXB8qkyXnmhUaAfUrGEIlgVoit8k-2xFAT1_FOWCrad0';
 
 // hosted feature layer in ArcGIS
-const layerUrl = 'https://services1.arcgis.com/EKNbkIb3eUUyvOtm/arcgis/rest/services/Potohar_Tehsils_NDVI_2026/FeatureServer/0';
+const layerUrl = 'https://services3.arcgis.com/cIOdDBZd6ZYKjYAF/arcgis/rest/services/Potohar_Tehsils_NDVI_2026/FeatureServer/0';
 
 // the key is limited to the live site, everywhere else the page reads the GeoJSON file
 const useHosted = apiKey !== '' && location.hostname === 'aaimaansar.github.io';

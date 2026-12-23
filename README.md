@@ -129,7 +129,7 @@ NDVI runs from sand (sparse) to dark green (dense), as in the
 [NASA Earth Observatory NDVI maps](https://www.earthobservatory.nasa.gov/global-maps/MOD_NDVI_M/CERES_NETFLUX_M).
 Each class is darker than the one before, which suits ordered data
 ([ColorBrewer](https://en.wikipedia.org/wiki/ColorBrewer)). Change uses blue-green so it is not mistaken for NDVI.
-The Earth Engine and ArcGIS layer screenshots were taken with an earlier purple palette.
+The Earth Engine screenshots were taken with an earlier purple palette.
 
 ## Data sources
 
