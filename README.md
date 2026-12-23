@@ -15,6 +15,7 @@ Public data item: https://www.arcgis.com/home/item.html?id=2b4ab0aecff14ca7a78de
 
 ```
 index.html, style.css, script.js   web map (ArcGIS Maps SDK for JavaScript 4.34)
+scene.js                           drawn landscape, rain and leaves
 data/potohar_tehsils_ndvi.geojson  tehsil boundaries with NDVI values
 data/ndvi_dry.png, ndvi_post.png   250 m NDVI images shown on the map
 gee/ndvi_potohar.js                Earth Engine script (Sentinel-2 NDVI)
@@ -61,14 +62,20 @@ need to sign in. The key only opens this layer, editing is turned off on the lay
 
 ## 2. Code - web map
 
-- Tehsils coloured by NDVI class, with labels, popups and legend
-- Three views: dry season, post-monsoon and the change between them
-- Key figures for the plateau: area-weighted mean, highest and lowest tehsil
-- Layer list with the tehsil layer and two 250 m NDVI images
-- Tehsil list with bars, sorted by NDVI, a click zooms to the tehsil and opens its popup
-- Zoom, home button, scale bar and basemap toggle (grey map or satellite)
+- Three views: dry season, after the rain and the change between them
+- "Make it rain" plays the monsoon: rain falls, the map changes from the dry season to the post-monsoon values and the
+  tehsil list sorts itself again. It also plays once when the page opens
+- Landscape that follows the data: a higher NDVI, of the plateau or of the selected tehsil, grows more trees and grass
+- Pop-ups with one plant for each season, one leaf is 0.1 NDVI
+- Legend with the number of tehsils in each class, a click spotlights the class on the map
+- Layer switches for the tehsil colours and the 250 m NDVI images
+- Highest and lowest tehsil and a ranked list, a click zooms to the tehsil
+- Zoom, home button, scale bar and basemap toggle (light map or satellite)
+- Works on phones and with the keyboard. Visitors who turn off animations on their device get a still page
 
 ![Web map](screenshots/w01_home.jpg)
+
+![Make it rain](screenshots/w04_make_it_rain.jpg)
 
 To run it locally, run `python -m http.server 5500` and open http://localhost:5500
 
@@ -109,8 +116,8 @@ maps, but it cannot publish a hosted feature layer. A free Location Platform acc
 it publicly, so the map needs an API key. The boundaries and NDVI values also had to be prepared before uploading.
 
 The ArcGIS Maps SDK for JavaScript needed HTML, CSS and JavaScript skills, but gave the most control over the result.
-The colours, view switch, tehsil list and layout were all chosen in code. Ready-made widgets for the legend and
-layer list saved time, although errors had to be found and fixed by hand.
+The colours, legend, animations, tehsil list and layout were all made in code. Ready-made widgets for the home button,
+scale bar and basemap saved time, although errors had to be found and fixed by hand.
 
 Google Earth Engine was the strongest platform for satellite images. A short script filtered, cloud masked and
 combined many Sentinel-2 scenes without downloading any of them. Its limits are the computing quota, the need to learn

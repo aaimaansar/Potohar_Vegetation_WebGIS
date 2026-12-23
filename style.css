@@ -1,36 +1,63 @@
 /* colour palette
    NDVI, sparse to dense:  #EAD7A8  #A9BF6A  #4F8F46  #14452F
    NDVI change, low to high:  #E6EBDD  #A5CDBD  #4C99A0  #1A566B
-   interface:  #173A2A dark green, #F5F6F1 background, #1C2B22 text, #56655B secondary text */
+   interface:  #143D2B ink, #FFFBF2 paper, #F4ECDB sand, #1A566B rain, #D9822B selected */
+
+/* greenness of the landscape, 0 = bare, 1 = full. Registered so that it can be animated */
+@property --green {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+:root {
+    --green: 0;
+    transition: --green 1.4s ease-out;
+}
 
 * {
     box-sizing: border-box;
 }
 
 body {
-    --line: #dfe4da;
+    --ink: #143d2b;
+    --soft: #4f6156;
+    --paper: #fffbf2;
+    --sand: #f4ecdb;
+    --rain: #1a566b;
+    --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
     --calcite-color-brand: #2f6b45;
-    --calcite-color-brand-hover: #245637;
-    --calcite-color-brand-press: #173a2a;
-    --calcite-color-text-1: #1c2b22;
-    --calcite-color-text-2: #37473d;
-    --calcite-color-text-3: #56655b;
+    --calcite-color-text-1: #143d2b;
+    --calcite-color-text-2: #2f4a3c;
+    --calcite-color-text-3: #4f6156;
 
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    height: 100vh;
-    height: 100dvh;
-    /* Avenir Next is loaded by the ArcGIS stylesheet, so the page and the widgets match */
+    /* Avenir Next is loaded by the ArcGIS stylesheet */
     font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.5;
-    color: #1c2b22;
-    background: #f5f6f1;
+    color: var(--ink);
+    background: var(--paper);
 }
 
-h1, h2, p, dl, dd, ol {
+h1, h2, p, ol, figure {
     margin: 0;
+}
+
+h1, h2, .hero-value, .rain-button, .extremes b {
+    font-family: "Baloo 2", "Avenir Next", "Segoe UI", sans-serif;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+h2 {
+    font-size: 21px;
+}
+
+button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
 }
 
 a {
@@ -39,7 +66,7 @@ a {
 }
 
 :focus-visible {
-    outline: 2px solid #2f6b45;
+    outline: 3px solid #d9822b;
     outline-offset: 2px;
 }
 
@@ -51,42 +78,193 @@ a {
     clip-path: inset(50%);
 }
 
-/* top bar */
-.topbar {
-    flex: none;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px 24px;
-    padding: 14px 24px;
-    background: #173a2a;
-    color: #fff;
+.note {
+    color: var(--soft);
+    font-size: 14px;
 }
 
-.topbar h1 {
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1.2;
+/* page layout */
+.layout {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / 400px minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+}
+
+.intro {
+    grid-area: 1 / 1;
+}
+
+.map-panel {
+    grid-area: 1 / 2 / 3 / 3;
+    position: relative;
+    min-width: 0;
+}
+
+.details {
+    grid-area: 2 / 1;
+    overflow-y: auto;
+    padding: 0 24px 24px;
+    scrollbar-width: thin;
+    scrollbar-color: #cbbf9f transparent;
+}
+
+/* landscape */
+.scene {
+    position: relative;
+    height: clamp(200px, 29vh, 260px);
+    overflow: hidden;
+    background: linear-gradient(
+        color-mix(in oklab, #f5d495, #8fd0d6 calc(var(--green) * 100%)),
+        color-mix(in oklab, #fdf0d3, #e6f5e4 calc(var(--green) * 100%)) 75%);
+}
+
+.scene header {
+    position: relative;
+    padding: 16px 24px;
+    animation: rise 0.7s var(--bounce) backwards;
+}
+
+.scene h1 {
+    font-size: 31px;
     letter-spacing: -0.01em;
 }
 
-.topbar p {
-    margin-top: 2px;
-    color: #c9d8cb;
+.scene header p {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
 }
 
-/* view switch */
-.view-switch {
-    display: flex;
-    margin: 0;
-    padding: 3px;
-    border: none;
-    border-radius: 8px;
-    background: #0e281c;
+#scene {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
 }
+
+#scene .sun {
+    fill: #f2a93b;
+    transform: translate(359px, calc(45px + var(--green) * 4px)) scale(0.7);
+}
+
+#scene .rays {
+    fill: none;
+    stroke: #f2a93b;
+    stroke-width: 4;
+    stroke-linecap: round;
+    animation: spin 40s linear infinite;
+}
+
+#scene .cloud {
+    fill: #fff;
+    opacity: calc(0.35 + var(--green) * 0.6);
+    animation: drift 14s ease-in-out infinite alternate;
+    transition: fill 0.8s, opacity 0.8s;
+}
+
+#scene .c2 {
+    animation-duration: 19s;
+    animation-direction: alternate-reverse;
+}
+
+#scene .c3 {
+    animation-duration: 23s;
+}
+
+.raining #scene .cloud {
+    fill: #7f9aa3;
+    opacity: 1;
+}
+
+#scene .h0 { fill: color-mix(in oklab, #e0c48b, #86c270 calc(var(--green) * 100%)); }
+#scene .h1 { fill: color-mix(in oklab, #d3b072, #55a34c calc(var(--green) * 100%)); }
+#scene .h2 { fill: color-mix(in oklab, #c49c5a, #2f7d42 calc(var(--green) * 100%)); }
+
+#scene .plant {
+    transform: scale(0);
+    transform-origin: 0 0;
+    transition: transform 0.9s var(--bounce);
+}
+
+#scene .sway {
+    transform-origin: 0 0;
+    animation: sway 3.6s ease-in-out infinite alternate;
+}
+
+#scene .trunk { fill: #7a5836; }
+#scene .leaf { fill: color-mix(in oklab, #a99a52, #2f7a3e calc(var(--green) * 100%)); }
+#scene .light { fill: color-mix(in oklab, #bcab60, #4c9a4b calc(var(--green) * 100%)); }
+#scene .dark { fill: color-mix(in oklab, #8a8a52, #1f5a3a calc(var(--green) * 100%)); }
+#scene .blade { fill: none; stroke: color-mix(in oklab, #a08a48, #9fce6e calc(var(--green) * 100%)); stroke-width: 2.2; stroke-linecap: round; }
+#scene .petal { fill: #f4b8c4; }
+#scene .heart { fill: #f2a93b; }
+
+#scene .butterfly {
+    fill: #d9822b;
+    opacity: calc((var(--green) - 0.45) * 5);
+}
+
+#scene .b1 { animation: flutter-a 9s ease-in-out infinite; }
+#scene .b2 { fill: #fff; animation: flutter-b 11s ease-in-out infinite; }
+
+#scene .butterfly g {
+    animation: flap 0.22s ease-in-out infinite alternate;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes drift { from { transform: translateX(-10px); } to { transform: translateX(16px); } }
+@keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+@keyframes flap { to { transform: scaleX(0.35); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.85); } }
+
+@keyframes flutter-a {
+    0%, 100% { transform: translate(90px, 150px); }
+    25% { transform: translate(130px, 122px); }
+    50% { transform: translate(190px, 148px); }
+    75% { transform: translate(140px, 168px); }
+}
+
+@keyframes flutter-b {
+    0%, 100% { transform: translate(300px, 165px); }
+    30% { transform: translate(262px, 140px); }
+    60% { transform: translate(222px, 170px); }
+    80% { transform: translate(270px, 180px); }
+}
+
+/* view switch, the thumb slides to the chosen view */
+.controls {
+    padding: 14px 24px 16px;
+}
+
+.view-switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 0;
+    padding: 4px;
+    border: none;
+    border-radius: 24px;
+    background: var(--sand);
+}
+
+.view-switch .thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 20px;
+    background: #eac46f;
+    transition: transform 0.5s var(--bounce), background-color 0.4s;
+}
+
+.view-switch:has(input[value="ndvi_post"]:checked) .thumb { transform: translateX(100%); background: #2f6b45; }
+.view-switch:has(input[value="ndvi_change"]:checked) .thumb { transform: translateX(200%); background: var(--rain); }
 
 .view-switch label {
-    flex: 1;
+    position: relative;
     cursor: pointer;
 }
 
@@ -95,317 +273,441 @@ a {
     opacity: 0;
 }
 
-.view-switch span {
+.view-switch label span {
     display: block;
-    padding: 7px 16px;
-    border-radius: 6px;
-    color: #c9d8cb;
-    font-weight: 500;
+    padding: 8px 4px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
     text-align: center;
     white-space: nowrap;
-    transition: background-color 0.15s, color 0.15s;
+    transition: color 0.25s;
 }
 
-.view-switch label:hover span {
+.view-switch input:not([value="ndvi_dry"]):checked + span {
     color: #fff;
 }
 
-.view-switch input:checked + span {
-    background: #ead7a8;
-    color: #173a2a;
-}
-
 .view-switch input:focus-visible + span {
-    outline: 2px solid #fff;
+    outline: 3px solid #d9822b;
     outline-offset: 1px;
 }
 
-/* page layout */
-.layout {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 340px minmax(0, 1fr);
-}
-
-.sidebar {
-    overflow-y: auto;
-    background: #fff;
-    border-right: 1px solid var(--line);
-    scrollbar-width: thin;
-    scrollbar-color: #b9c4b8 transparent;
-}
-
-.sidebar > section {
-    padding: 18px 24px;
-}
-
-.sidebar > section + section {
-    border-top: 1px solid var(--line);
-}
-
-.sidebar h2 {
-    font-size: 16px;
-    font-weight: 600;
-    line-height: 1.3;
-}
-
-.note {
-    margin-top: 2px;
-    font-size: 13px;
-    color: #56655b;
-}
-
-/* key figures */
-.figures {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+/* big number and rain button */
+.hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     gap: 12px;
     margin-top: 14px;
 }
 
-.figures dt {
-    font-size: 12px;
-    color: #56655b;
-}
-
-.figures dd {
-    font-size: 26px;
-    font-weight: 600;
-    line-height: 1.2;
+.hero-value {
+    font-size: 58px;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
 }
 
-.figures .place {
-    font-size: 12px;
-    font-weight: 400;
+.hero .note {
+    font-size: 13px;
+    line-height: 1.35;
 }
 
-/* ArcGIS widgets placed inside the sidebar */
-.sidebar .esri-widget {
-    padding: 0;
+.rain-button {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 18px 12px;
+    border: none;
+    border-radius: 20px;
+    background: var(--rain);
+    color: #fff;
+    font-size: 17px;
+    box-shadow: 0 5px 0 #0f3947;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.3s;
+}
+
+.rain-button svg {
+    width: 46px;
+    height: 42px;
+    fill: #fff;
+    stroke: #9fdbe0;
+    stroke-width: 3;
+    stroke-linecap: round;
+    overflow: visible;
+}
+
+.rain-button .cloud { stroke: none; }
+
+.rain-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 #0f3947;
+}
+
+.rain-button:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 #0f3947;
+}
+
+.rain-button:disabled {
+    cursor: default;
+}
+
+.rain-button:hover .drops path,
+.raining .rain-button .drops path {
+    animation: drip 0.6s linear infinite;
+}
+
+.rain-button .drops path:nth-child(2) { animation-delay: -0.2s; }
+.rain-button .drops path:nth-child(3) { animation-delay: -0.4s; }
+
+@keyframes drip {
+    from { transform: translateY(-5px); opacity: 0; }
+    40% { opacity: 1; }
+    to { transform: translateY(7px); opacity: 0; }
+}
+
+/* details */
+.details section {
+    padding-top: 20px;
+}
+
+.details section:first-child {
+    padding-top: 4px;
+}
+
+.extremes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.extremes button {
+    display: grid;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 16px;
+    background: #e3eed6;
+    text-align: left;
+    transition: transform 0.3s var(--bounce);
+}
+
+#lowButton { background: #f6e6bf; }
+
+.extremes button:hover { transform: translateY(-3px) rotate(-1deg); }
+#lowButton:hover { transform: translateY(-3px) rotate(1deg); }
+
+.extremes span { font-size: 13px; }
+.extremes b { font-size: 28px; font-variant-numeric: tabular-nums; }
+.extremes i { font-style: normal; font-weight: 600; }
+
+/* legend */
+.legend {
+    display: grid;
+    gap: 2px;
+    margin: 8px -10px 0;
+}
+
+.legend button {
+    display: grid;
+    grid-template-columns: 26px 92px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border: none;
+    border-radius: 12px;
     background: none;
-    box-shadow: none;
-    font: inherit;
-    color: inherit;
+    text-align: left;
+    animation: rise 0.4s ease-out backwards;
+    transition: background-color 0.2s;
 }
 
-.sidebar .esri-legend__service {
-    padding: 0;
+.legend svg {
+    width: 24px;
+    height: 24px;
+    fill: var(--colour);
+    stroke: rgba(20, 61, 43, 0.35);
+    transition: transform 0.35s var(--bounce);
 }
 
-.sidebar .esri-legend__layer-caption {
-    display: none;
+.legend b { font-weight: 600; white-space: nowrap; }
+.legend span, .legend i { font-size: 14px; font-style: normal; color: var(--soft); }
+
+.legend button:hover:not(:disabled) { background: var(--sand); }
+.legend button:hover:not(:disabled) svg { transform: rotate(-14deg) scale(1.2); }
+.legend button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.legend button[aria-pressed="true"] :is(span, i) { color: #dbe8d8; }
+.legend button[aria-pressed="true"] svg { stroke: #fff; }
+.legend button:disabled { cursor: default; }
+
+/* layer switches */
+.switch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 0;
+    cursor: pointer;
 }
 
-.sidebar .esri-legend__layer,
-.sidebar .esri-legend__layer-body,
-.sidebar .esri-legend__layer-table {
+.switch input {
+    appearance: none;
+    flex: none;
+    width: 44px;
+    height: 26px;
     margin: 0;
+    border-radius: 13px;
+    background: #8d978a;
+    cursor: pointer;
+    transition: background-color 0.25s;
 }
 
-.sidebar .esri-legend__layer-cell {
-    padding: 3px 0;
+.switch input::before {
+    content: "";
+    display: block;
+    width: 20px;
+    height: 20px;
+    margin: 3px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.35s var(--bounce);
 }
 
-.sidebar .esri-legend__layer-cell--info {
-    padding-left: 10px;
-    font-size: 14px;
-}
+.switch input:checked { background: #2f6b45; }
+.switch input:checked::before { transform: translateX(18px); }
+.switch:has(input:disabled), .switch input:disabled { opacity: 0.6; cursor: not-allowed; }
 
-#legend,
-#layerList {
-    margin-top: 8px;
-}
-
-/* lines the checkboxes up with the text above, the widget leaves space for an arrow */
-#layerList {
-    margin-left: -38px;
-}
-
-/* colour scale of the NDVI images */
+/* colour scale of the satellite images, opens with the switch */
 .ramp {
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 4px;
-    margin-top: 12px;
-    font-size: 12px;
-    color: #56655b;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 0.35s ease-out, visibility 0.35s;
 }
 
-.ramp-title,
+.ramp.open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+}
+
+.ramp > div {
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px;
+    font-size: 13px;
+    color: var(--soft);
+}
+
 .ramp-bar {
     grid-column: 1 / -1;
-}
-
-.ramp-bar {
-    height: 10px;
-    border-radius: 3px;
+    height: 12px;
+    margin-top: 6px;
+    border-radius: 6px;
     background: linear-gradient(90deg, #ead7a8, #a9bf6a, #4f8f46, #14452f);
 }
 
-/* tehsil list */
+/* tehsil race */
 .tehsil-list {
     list-style: none;
-    margin: 8px -12px 0;
+    margin: 8px -10px 0;
     padding: 0;
 }
 
 .tehsil-list button {
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0 12px;
+    grid-template-columns: 26px auto 1fr auto;
+    align-items: baseline;
+    gap: 0 6px;
     width: 100%;
-    padding: 8px 12px;
+    padding: 7px 10px;
     border: none;
-    border-radius: 6px;
+    border-radius: 12px;
     background: none;
-    color: inherit;
-    font: inherit;
     text-align: left;
-    cursor: pointer;
+    transition: background-color 0.2s, opacity 0.3s;
 }
 
-.tehsil-list button:hover {
-    background: #f0f3ec;
-}
+.tehsil-list button:hover { background: var(--sand); }
+.tehsil-list button[aria-current="true"] { background: #f8dcb8; }
+.tehsil-list button.dim { opacity: 0.35; }
 
-.tehsil-list button[aria-current="true"] {
-    background: #e3eadd;
-}
-
-.tehsil-list .name {
-    font-weight: 500;
-}
-
-.tehsil-list .details {
-    margin-left: 6px;
-    font-size: 12px;
-    font-weight: 400;
-    color: #56655b;
-}
-
-.tehsil-list .value {
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
+.tehsil-list .rank { font-size: 13px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.tehsil-list .name { font-weight: 600; }
+.tehsil-list .district { font-size: 13px; color: var(--soft); }
+.tehsil-list .value { font-weight: 600; font-variant-numeric: tabular-nums; }
 
 .tehsil-list .track {
-    grid-column: 1 / -1;
-    height: 6px;
-    margin-top: 4px;
-    border-radius: 3px;
-    background: #e9ede5;
+    grid-column: 2 / -1;
+    height: 9px;
+    margin-top: 3px;
+    border-radius: 5px;
+    background: #ece4d2;
 }
 
 .tehsil-list .bar {
     display: block;
+    width: 0;
     height: 100%;
-    border-radius: 3px;
-    /* the thin edge keeps the light tan bars visible */
-    box-shadow: inset 0 0 0 1px rgba(28, 43, 34, 0.18);
-    transition: width 0.3s ease-out;
+    border-radius: 5px;
+    /* the thin edge keeps the light bars visible */
+    box-shadow: inset 0 0 0 1px rgba(20, 61, 43, 0.22);
+    transition: width 0.9s cubic-bezier(0.3, 1.2, 0.5, 1), background-color 0.7s;
 }
 
 /* about */
-.sidebar > section > p:not(.note) {
+.about p {
     margin-top: 8px;
-    color: #37473d;
 }
 
-.sidebar .credit {
-    font-size: 13px;
+.about .credit {
+    font-size: 14px;
+    color: var(--soft);
 }
 
 /* map */
-.map-panel {
-    position: relative;
-    min-width: 0;
-}
-
 .map {
     width: 100%;
     height: 100%;
-    background: #e9ece6;
+    background: #efe9db;
 }
 
-.map .esri-ui .esri-widget--button,
-.map .esri-ui calcite-button {
-    color: #173a2a;
-}
-
-.map .esri-popup__main-container {
-    border-radius: 8px;
-}
+.map .esri-ui :is(.esri-widget--button, calcite-button) { color: var(--ink); }
+.map .esri-popup__main-container { border-radius: 18px; }
 
 /* the outline of the map is for keyboard users, not for mouse clicks */
 .map .esri-view-surface:focus:not(:focus-visible)::after {
     outline: none !important;
 }
 
+.tooltip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 10px;
+    border-radius: 18px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.tooltip.show { opacity: 1; }
+
+.tooltip::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--colour, #a9bf6a);
+}
+
 .message {
     position: absolute;
-    top: 16px;
+    top: 20px;
     left: 50%;
     transform: translateX(-50%);
     max-width: calc(100% - 140px);
-    padding: 8px 16px;
-    border-radius: 8px;
-    background: #173a2a;
+    padding: 8px 18px;
+    border-radius: 20px;
+    background: var(--ink);
     color: #fff;
 }
 
-.message:empty {
-    display: none;
+.message:empty { display: none; }
+.message.error { background: #9b1c1c; }
+
+/* popup */
+.pop {
+    font-size: 14px;
+    color: var(--ink);
 }
 
-.message.error {
-    background: #9b1c1c;
+.pop-plants {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    margin: 8px 0;
+    padding: 10px 6px;
+    border-radius: 14px;
+    background: #e8f3ea;
+    text-align: center;
 }
 
-/* small screens: map first, information below */
+.pop-plants svg { height: 104px; }
+.pop-plants figcaption { font-size: 13px; line-height: 1.3; }
+.pop-plants figcaption b { display: block; font-size: 18px; }
+
+.pop-gain {
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: var(--rain);
+    color: #fff;
+    font-weight: 600;
+    animation: pop-in 0.5s 0.5s var(--bounce) backwards;
+}
+
+.pop .stem { fill: none; stroke: #5b7a3a; stroke-width: 3; stroke-linecap: round; }
+.pop .soil { fill: #b5793f; }
+.pop-leaf { stroke: rgba(20, 61, 43, 0.4); animation: sprout 0.5s var(--bounce) backwards; }
+.pop-foot { font-size: 13px; color: var(--soft); }
+
+@keyframes sprout { from { transform: scale(0); } }
+
+.weather {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* small screens: landscape, map, then the details */
 @media (max-width: 800px) {
-    body {
+    .layout {
+        display: block;
         height: auto;
     }
 
-    .topbar {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 14px 16px;
-    }
-
-    .view-switch span {
-        padding: 10px 6px;
-    }
+    .scene { height: 190px; }
+    .scene header { padding: 14px 16px; }
+    .scene h1 { font-size: 29px; }
+    .controls { padding: 12px 16px 14px; }
+    .view-switch label span { padding: 11px 4px; }
+    .hero-value { font-size: 50px; }
 
     .map {
         height: 62vh;
         height: 62svh;
-        min-height: 340px;
+        min-height: 360px;
     }
 
-    .layout {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .map-panel {
-        order: -1;
-    }
-
-    .sidebar {
+    .details {
         overflow: visible;
-        border-right: none;
+        padding: 16px 16px 32px;
     }
 
-    .sidebar > section {
-        padding: 18px 16px;
-    }
+    .legend button, .switch { min-height: 44px; }
+    .pop-plants { padding: 6px; margin: 4px 0; }
+    .pop-plants svg { height: 72px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    * {
+    *, *::before, *::after {
+        animation: none !important;
         transition: none !important;
     }
+
+    #scene .b1 { transform: translate(120px, 140px); }
+    #scene .b2 { transform: translate(270px, 160px); }
 }

@@ -5,61 +5,93 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vegetation Health Assessment - Potohar Plateau</title>
     <meta name="description" content="Interactive map of vegetation health (NDVI) in the 22 tehsils of the Potohar Plateau, Pakistan, before and after the 2026 monsoon.">
-    <meta name="theme-color" content="#173A2A">
+    <meta name="theme-color" content="#F6D9A0">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23173A2A'/%3E%3Cpath d='M8 24C7 13 14 7 25 7c0 11-6 18-15 16' fill='%23A9BF6A'/%3E%3Cpath d='M8 26c2-7 6-11 11-13' stroke='%23173A2A' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 
     <link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/light/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&display=swap">
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-    <header class="topbar">
-        <div>
-            <h1>Vegetation Health Assessment</h1>
-            <p>Potohar Plateau, Pakistan, 2026</p>
-        </div>
-        <fieldset class="view-switch">
-            <legend class="visually-hidden">Show on the map</legend>
-            <label><input type="radio" name="view" value="ndvi_dry"><span>Dry season</span></label>
-            <label><input type="radio" name="view" value="ndvi_post" checked><span>Post-monsoon</span></label>
-            <label><input type="radio" name="view" value="ndvi_change"><span>Change</span></label>
-        </fieldset>
-    </header>
-
     <main class="layout">
-        <aside class="sidebar" aria-label="Map information">
-            <section>
-                <h2 id="viewTitle">Post-monsoon NDVI</h2>
-                <p id="viewNote" class="note"></p>
-                <dl class="figures">
-                    <div><dt>Plateau mean</dt><dd id="meanValue">&ndash;</dd></div>
-                    <div><dt>Highest</dt><dd id="highValue">&ndash;</dd><dd id="highName" class="place"></dd></div>
-                    <div><dt>Lowest</dt><dd id="lowValue">&ndash;</dd><dd id="lowName" class="place"></dd></div>
-                </dl>
-            </section>
+        <section class="intro" aria-label="Overview">
+            <div class="scene">
+                <svg id="scene" viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+                <header>
+                    <h1>How green is Potohar?</h1>
+                    <p>Vegetation Health Assessment, Potohar Plateau, 2026</p>
+                </header>
+            </div>
 
-            <section>
-                <h2>Legend</h2>
-                <div id="legend"></div>
-            </section>
+            <div class="controls">
+                <fieldset class="view-switch">
+                    <legend class="visually-hidden">Show on the map</legend>
+                    <span class="thumb" aria-hidden="true"></span>
+                    <label><input type="radio" name="view" value="ndvi_dry" checked><span>Dry season</span></label>
+                    <label><input type="radio" name="view" value="ndvi_post"><span>After the rain</span></label>
+                    <label><input type="radio" name="view" value="ndvi_change"><span>Change</span></label>
+                </fieldset>
 
+                <div class="hero">
+                    <div>
+                        <h2 id="heroTitle">Plateau average</h2>
+                        <p id="heroValue" class="hero-value">&ndash;</p>
+                        <p id="heroNote" class="note"></p>
+                    </div>
+                    <button type="button" id="rainButton" class="rain-button" disabled>
+                        <svg viewBox="0 0 48 44" aria-hidden="true">
+                            <path class="cloud" d="M14 26a9 9 0 0 1 0-18 12 12 0 0 1 22 3 7.5 7.5 0 0 1 0 15z"/>
+                            <g class="drops"><path d="M15 31v6"/><path d="M24 31v6"/><path d="M33 31v6"/></g>
+                        </svg>
+                        Make it rain
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="map-panel" aria-label="Map">
+            <div id="map" class="map"></div>
+            <div id="tooltip" class="tooltip" aria-hidden="true"></div>
+            <p id="message" class="message" role="status">Planting the map...</p>
+        </section>
+
+        <aside class="details" aria-label="Map information">
             <section>
-                <h2>Layers</h2>
-                <div id="layerList"></div>
-                <div class="ramp">
-                    <span class="ramp-title">Colours of the 250 m images</span>
-                    <span class="ramp-bar"></span>
-                    <span>0.1 sparse</span><span>0.8 dense</span>
+                <h2>Highest and lowest</h2>
+                <div class="extremes">
+                    <button type="button" id="highButton"><span>Highest</span><b></b><i></i></button>
+                    <button type="button" id="lowButton"><span>Lowest</span><b></b><i></i></button>
                 </div>
             </section>
 
             <section>
-                <h2>Tehsils</h2>
-                <p class="note">Highest first. Select a tehsil to zoom to it.</p>
-                <ol id="tehsilList" class="tehsil-list"></ol>
+                <h2>Legend</h2>
+                <p class="note">Colours of the tehsils. Pick a class to spotlight it.</p>
+                <div id="legend" class="legend"></div>
             </section>
 
             <section>
+                <h2>Layers</h2>
+                <label class="switch"><input type="checkbox" role="switch" id="coloursSwitch" checked><span>Tehsil colours</span></label>
+                <label class="switch"><input type="checkbox" role="switch" id="detailSwitch"><span>Satellite detail, 250 m</span></label>
+                <div id="ramp" class="ramp">
+                    <div>
+                        <span class="ramp-bar"></span>
+                        <span>0.1 sparse</span><span>0.8 dense</span>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>The tehsil race</h2>
+                <p class="note" id="raceNote"></p>
+                <ol id="tehsilList" class="tehsil-list"></ol>
+            </section>
+
+            <section class="about">
                 <h2>About this map</h2>
                 <p>NDVI compares red and near-infrared light reflected by plants. Values near 0 mean bare or built-up
                     land, and values above about 0.5 mean dense green cover.</p>
@@ -74,14 +106,12 @@
                     COMSATS University Islamabad</p>
             </section>
         </aside>
-
-        <section class="map-panel" aria-label="Map">
-            <div id="map" class="map"></div>
-            <p id="message" class="message" role="status">Loading the map...</p>
-        </section>
     </main>
 
+    <canvas id="weather" class="weather" aria-hidden="true"></canvas>
+
     <script src="https://js.arcgis.com/4.34/"></script>
+    <script src="scene.js"></script>
     <script src="script.js"></script>
 </body>
 </html>
