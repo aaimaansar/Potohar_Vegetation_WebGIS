@@ -81,8 +81,9 @@ require([
             legendOptions: { title: views[field].title },
             classBreakInfos: views[field].classes.map(function (c) {
                 return {
-                    minValue: c.min,
-                    maxValue: c.max,
+                    // values have 3 decimals, half a step lower puts a value on a limit in the upper class
+                    minValue: c.min - 0.0005,
+                    maxValue: c.max - 0.0005,
                     label: c.label,
                     symbol: {
                         type: 'simple-fill',
