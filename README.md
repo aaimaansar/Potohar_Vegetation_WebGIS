@@ -9,6 +9,8 @@ Attock, Chakwal and Jhelum), with an NDVI analysis in Google Earth Engine.
 
 Live map: https://aaimaansar.github.io/Potohar_Vegetation_WebGIS/
 
+Public data item: https://www.arcgis.com/home/item.html?id=2b4ab0aecff14ca7a78deee7552bd534
+
 ## Folder structure
 
 ```
@@ -42,7 +44,9 @@ Platform account. Its title, summary, tags, symbology and pop-up were set in the
 
 ![Symbology and pop-up of the hosted layer](screenshots/a03_hosted_layer_style_popup.jpg)
 
-Sharing: the layer could not be set to "Everyone (public)" with a free account.
+The same GeoJSON file is also shared with everyone as a [public ArcGIS Online item](https://www.arcgis.com/home/item.html?id=2b4ab0aecff14ca7a78deee7552bd534).
+
+Sharing: the hosted layer could not be set to "Everyone (public)" with a free account.
 
 - A free ArcGIS Online public account can share publicly but cannot publish hosted layers. Publishing returned the
   error `ORG_0003 Invalid account` ([account notice](screenshots/a01_public_account_refused.jpg),
