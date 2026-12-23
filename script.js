@@ -1,9 +1,12 @@
 // Vegetation Health Assessment - Potohar Plateau
 // Hosted feature layer of tehsil NDVI shown with the ArcGIS Maps SDK for JavaScript.
 
-// hosted feature layer in ArcGIS Online
+// API key that only opens the hosted layer, limited to aaimaansar.github.io, expires 20 December 2027
 // left empty the page reads the same data from data/potohar_tehsils_ndvi.geojson
-const layerUrl = '';
+const apiKey = 'AAPTa3Npaj-o08Ltao9sEI82OQA..bfbRp1DSK2wGNTiEZYwNcy7F1hUaeFlmpdQ-iHVcc4f0CzSUyaPsDxRk_znLLHNYtZU75ZdMp4lXhE2Vdtn5ShHXAz_F5GQyXLBaPtHyPv55N4_C4eJq5F_Ugc7-j4fNcRHroTy3mBpON1kBSKnDGrR433q3ae93wAgHSleosC3vhfcb-OSrXdZk1sm2RYaF5CRgWYgBLu8CnFBTk14gosJhPOt3fWhGZw..AT1_aXJPd9v6';
+
+// hosted feature layer in ArcGIS
+const layerUrl = 'https://services1.arcgis.com/EKNbkIb3eUUyvOtm/arcgis/rest/services/Potohar_Tehsils_NDVI_2026/FeatureServer/0';
 
 // NDVI classes, light = sparse vegetation, dark = dense vegetation
 const classes = [
@@ -67,9 +70,9 @@ require([
         };
     }
 
-    const LayerType = layerUrl ? FeatureLayer : GeoJSONLayer;
+    const LayerType = apiKey ? FeatureLayer : GeoJSONLayer;
     const tehsilLayer = new LayerType({
-        url: layerUrl || 'data/potohar_tehsils_ndvi.geojson',
+        ...(apiKey ? { url: layerUrl, apiKey: apiKey } : { url: 'data/potohar_tehsils_ndvi.geojson' }),
         title: 'Tehsil mean NDVI',
         outFields: ['*'],
         opacity: 0.85,

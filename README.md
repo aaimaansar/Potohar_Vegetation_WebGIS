@@ -37,8 +37,23 @@ MOD13Q1 / MYD13Q1 v6.1 products (250 m, 16-day composites). The median of five c
 
 The class limits were chosen for this dataset, they are not an official standard.
 
-The layer is loaded from the URL in `layerUrl` at the top of `script.js`. While it is empty the map reads the
-GeoJSON file in `data/`.
+The GeoJSON file was published as the hosted feature layer `Potohar_Tehsils_NDVI_2026` in a free ArcGIS Location
+Platform account. Its title, summary, tags, symbology and pop-up were set in the ArcGIS item pages.
+
+![Symbology and pop-up of the hosted layer](screenshots/a03_hosted_layer_style_popup.jpg)
+
+Sharing: the layer could not be set to "Everyone (public)" with a free account.
+
+- A free ArcGIS Online public account can share publicly but cannot publish hosted layers. Publishing returned the
+  error `ORG_0003 Invalid account` ([account notice](screenshots/a01_public_account_refused.jpg),
+  [Esri FAQ](https://doc.esri.com/en/arcgis-online/latest/reference/faq.html)).
+- A free Location Platform account can publish, but public sharing is switched off
+  ([sharing window](screenshots/a02_public_sharing_disabled.png),
+  [Esri help](https://location.arcgis.com/help/layers-and-data-services/)).
+
+The web map therefore opens the layer with an API key, which is the method Esri gives for public apps. Visitors do not
+need to sign in. The key only opens this layer, editing is turned off on the layer, and the key expires on
+20 December 2027. If `apiKey` in `script.js` is empty, the map reads the GeoJSON file in `data/` instead.
 
 ## 2. Code - web map
 
@@ -48,7 +63,8 @@ GeoJSON file in `data/`.
 - Tehsil list sorted by NDVI, a click zooms to the tehsil and opens its popup
 - Zoom, home button, scale bar and basemap toggle (grey map or satellite)
 
-To run it locally: `python -m http.server 5500`, then open http://localhost:5500
+To run it locally, set `apiKey` to `''` (the key is limited to the live site), run `python -m http.server 5500` and
+open http://localhost:5500
 
 ## 3. Analyze - NDVI in Google Earth Engine
 
@@ -83,8 +99,8 @@ pixel sizes, dates and compositing methods, so the numbers should not be mixed.
 
 ArcGIS Online is designed to need the least effort for publishing: a GeoJSON file is uploaded, and the title, tags,
 symbology and pop-ups are set in forms. The limits are in the account. A free public account can store files and make
-maps, but it cannot publish a hosted feature layer, so an organisational account is needed. The boundaries and NDVI
-values also had to be prepared before uploading.
+maps, but it cannot publish a hosted feature layer. A free Location Platform account can publish one, but cannot share
+it publicly, so the map needs an API key. The boundaries and NDVI values also had to be prepared before uploading.
 
 The ArcGIS Maps SDK for JavaScript needed HTML, CSS and JavaScript skills, but gave the most control over the result.
 The colours, season selector, tehsil list and layout were all chosen in code. Ready-made widgets for the legend and
