@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vegetation Health Assessment - Potohar Plateau</title>
+
+    <link rel="stylesheet" href="https://js.arcgis.com/4.34/esri/themes/light/main.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="topbar">
+        <div>
+            <h1>Vegetation Health Assessment - Potohar Plateau</h1>
+            <p>Mean NDVI of 22 tehsils in the dry and post-monsoon seasons of 2026</p>
+        </div>
+        <div class="season-area">
+            <label for="seasonSelect">Show</label>
+            <select id="seasonSelect">
+                <option value="ndvi_post">Post-monsoon (Sep - Oct)</option>
+                <option value="ndvi_dry">Dry season (May - Jun)</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="layout">
+        <aside class="sidebar">
+            <section class="panel">
+                <h2>Layers</h2>
+                <div id="layerList"></div>
+            </section>
+
+            <section class="panel">
+                <h2>Legend</h2>
+                <div id="legend"></div>
+            </section>
+
+            <section class="panel">
+                <h2>Tehsils</h2>
+                <p class="hint">Highest NDVI first. Click a tehsil to zoom to it and open its popup.</p>
+                <ul id="tehsilList" class="tehsil-list"></ul>
+            </section>
+        </aside>
+
+        <section class="map-panel">
+            <div id="map" class="map"></div>
+            <p id="message" class="message" role="status">Loading the map...</p>
+        </section>
+    </main>
+
+    <footer class="footer">
+        Web GIS Application, Lab Assignment 4 | Aaima Ansar (FA23-BRG-005) |
+        NDVI: NASA MODIS MOD13Q1 / MYD13Q1 v6.1.
+        Boundaries: <a href="https://www.geoboundaries.org/" target="_blank" rel="noopener">geoBoundaries</a> (ODbL)
+    </footer>
+
+    <script src="https://js.arcgis.com/4.34/"></script>
+    <script src="script.js"></script>
+</body>
+</html>

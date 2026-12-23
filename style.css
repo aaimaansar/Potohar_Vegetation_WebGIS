@@ -1,0 +1,206 @@
+/* colour palette
+   #F5E2AB  beige
+   #AA87AF  light purple
+   #66547C  purple
+   #463A5D  dark purple */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    color: #2f2740;
+    background: #fdf8ea;
+}
+
+h1, h2 {
+    margin: 0;
+}
+
+/* top bar */
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 20px;
+    background: #463A5D;
+    color: #fff;
+}
+
+.topbar h1 {
+    font-size: 20px;
+}
+
+.topbar p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: #F5E2AB;
+}
+
+.season-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+select {
+    padding: 6px 10px;
+    border: 1px solid #AA87AF;
+    border-radius: 4px;
+    background: #66547C;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* page layout */
+.layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 14px;
+    padding: 14px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.panel {
+    background: #fff;
+    border: 1px solid #F5E2AB;
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+}
+
+.panel h2 {
+    font-size: 15px;
+    color: #463A5D;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #F5E2AB;
+}
+
+.hint {
+    margin: 8px 0;
+    font-size: 12px;
+    color: #66547C;
+}
+
+/* ArcGIS widgets placed inside the sidebar */
+.panel .esri-widget {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 13px;
+    color: inherit;
+}
+
+/* tehsil list */
+.tehsil-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.tehsil-list button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 6px;
+    border: none;
+    border-bottom: 1px solid #fdf8ea;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.tehsil-list button:hover,
+.tehsil-list button:focus-visible {
+    background: #fdf3d6;
+}
+
+.tehsil-list .name {
+    display: block;
+    font-weight: 600;
+}
+
+.tehsil-list .details {
+    font-size: 12px;
+    color: #66547C;
+}
+
+.tehsil-list .value {
+    margin-left: auto;
+    font-weight: 600;
+    color: #463A5D;
+}
+
+.dot {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #463A5D;
+}
+
+/* map */
+.map {
+    width: 100%;
+    height: calc(100vh - 150px);
+    min-height: 460px;
+    border: 1px solid #AA87AF;
+    border-radius: 4px;
+    background: #fff;
+}
+
+.message {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: #66547C;
+}
+
+.message.error {
+    color: #b00020;
+}
+
+.footer {
+    padding: 0 14px 14px;
+    text-align: center;
+    font-size: 12px;
+    color: #66547C;
+}
+
+.footer a {
+    color: #463A5D;
+}
+
+/* small screens: map first, sidebar below */
+@media (max-width: 800px) {
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .map-panel {
+        order: -1;
+    }
+
+    .map {
+        height: 60vh;
+        min-height: 320px;
+    }
+
+    .topbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
